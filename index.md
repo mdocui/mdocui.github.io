@@ -6,7 +6,7 @@ title: Home
 {% raw %}
 # mdocUI
 
-> **Alpha** -- mdocUI is under active development. The API may change between minor versions. We follow [semver](https://semver.org/) and will reach 1.0 once the API stabilizes.
+> **Beta** -- mdocUI is under active development. The API may change between minor versions. We follow [semver](https://semver.org/) and will reach 1.0 once the API stabilizes.
 
 Generative UI library for LLMs using Markdoc `{% %}` tag syntax inline with markdown prose.
 
@@ -80,13 +80,13 @@ Markdoc's `{% %}` delimiters are unambiguous — they never appear in normal pro
 
 | Package | Description | Status |
 |---------|-------------|--------|
-| [`@mdocui/core`](https://github.com/mdocui/mdocui/tree/main/packages/core) | Streaming parser, tokenizer, component registry, prompt generator | Alpha |
-| [`@mdocui/react`](https://github.com/mdocui/mdocui/tree/main/packages/react) | React renderer, 24 default components, `useRenderer` hook | Alpha |
-| [`@mdocui/ai-sdk`](https://github.com/mdocui/mdocui/tree/main/packages/ai-sdk) | `<MdocMessage>` for Vercel AI SDK `useChat` messages | Alpha |
-| [`@mdocui/ag-ui`](https://github.com/mdocui/mdocui/tree/main/packages/ag-ui) | Stream AG-UI agent runs into any mdocUI renderer | Alpha |
-| [`@mdocui/langchain`](https://github.com/mdocui/mdocui/tree/main/packages/langchain) | Stream LangChain and LangGraph output into any mdocUI renderer | Alpha |
-| [`@mdocui/web-components`](https://github.com/mdocui/mdocui/tree/main/packages/web-components) | `<mdoc-ui>` custom element — any framework, or none | Alpha |
-| [`@mdocui/cli`](https://github.com/mdocui/mdocui/tree/main/packages/cli) | Scaffold, generate system prompts, preview | Alpha |
+| [`@mdocui/core`](https://github.com/mdocui/mdocui/tree/main/packages/core) | Streaming parser, tokenizer, component registry, prompt generator | Beta |
+| [`@mdocui/react`](https://github.com/mdocui/mdocui/tree/main/packages/react) | React renderer, 24 default components, `useRenderer` hook | Beta |
+| [`@mdocui/ai-sdk`](https://github.com/mdocui/mdocui/tree/main/packages/ai-sdk) | `<MdocMessage>` for Vercel AI SDK `useChat` messages | Beta |
+| [`@mdocui/ag-ui`](https://github.com/mdocui/mdocui/tree/main/packages/ag-ui) | Stream AG-UI agent runs into any mdocUI renderer | Beta |
+| [`@mdocui/langchain`](https://github.com/mdocui/mdocui/tree/main/packages/langchain) | Stream LangChain and LangGraph output into any mdocUI renderer | Beta |
+| [`@mdocui/web-components`](https://github.com/mdocui/mdocui/tree/main/packages/web-components) | `<mdoc-ui>` custom element — any framework, or none | Beta |
+| [`@mdocui/cli`](https://github.com/mdocui/mdocui/tree/main/packages/cli) | Scaffold, generate system prompts, preview | Beta |
 
 ## Quick Start
 
