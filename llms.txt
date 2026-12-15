@@ -10,14 +10,20 @@ mdocUI lets LLMs write natural markdown AND drop interactive UI components (char
 
 - @mdocui/core: Streaming parser, component registry, Zod validation, system prompt generator
 - @mdocui/react: React renderer, 24 theme-neutral components, useRenderer hook
-- @mdocui/cli: Scaffold projects, generate system prompts, preview
+- @mdocui/web-components: <mdoc-ui> custom element for any framework, or none
+- @mdocui/ai-sdk: <MdocMessage> for AI SDK useChat messages
+- @mdocui/ag-ui: stream AG-UI agent runs into a renderer
+- @mdocui/langchain: stream LangChain and LangGraph output into a renderer
+- @mdocui/cli: Scaffold projects (including a useMdocStream hook), generate system prompts, preview
 
 ## How to use
 
 1. Install: pnpm add @mdocui/core @mdocui/react
-2. Generate system prompt: generatePrompt(registry, { preamble, groups, rules, examples })
+2. Generate system prompt: generatePrompt(createRegistry([...yourDefinitions]), { preamble, groups, rules, examples })
 3. Pass system prompt to any LLM (Anthropic, OpenAI, Google, etc.)
-4. Render streamed output: <Renderer nodes={nodes} components={defaultComponents} />
+4. Render streamed output: const { nodes } = useRenderer({ components }); <Renderer nodes={nodes} components={components} onAction={onAction} />
+   components is a list built with component(definition, render); built-ins are always included and a same-named component replaces one.
+5. Handle actions: onAction receives a typed event; a button with action="send" fires { type: 'send', text }, so send text back to the model.
 
 ## Syntax
 

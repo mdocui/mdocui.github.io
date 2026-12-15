@@ -3,89 +3,78 @@ layout: default
 title: Home
 ---
 
+{% raw %}
 # mdocUI
 
-Generative UI for LLMs using Markdoc `{% raw %}{% %}{% endraw %}` tag syntax inline with markdown prose.
+> **Alpha** -- mdocUI is under active development. The API may change between minor versions. We follow [semver](https://semver.org/) and will reach 1.0 once the API stabilizes.
 
-LLMs write natural markdown **and** drop interactive UI components in the same stream — charts, buttons, forms, tables, cards, and more. No custom DSL, no JSON blocks, no JSX confusion.
+Generative UI library for LLMs using Markdoc `{% %}` tag syntax inline with markdown prose.
 
-```
-pnpm add @mdocui/core @mdocui/react
-```
+LLMs write natural markdown **and** drop interactive UI components in the same stream — charts, buttons, forms, tables, cards, and more. No custom DSL to learn, no JSON blocks, no JSX confusion.
 
-![mdocUI demo](https://raw.githubusercontent.com/mdocui/.github/main/assets/demo.gif)
+**Key features:** built-in prose rendering, component merging, CLI scaffolder, error boundaries, streaming animations, shimmer placeholders, prop validation, context data passthrough, configurable prompt verbosity, and accessible components.
 
----
-
-## What it looks like
-
-An LLM writes this naturally:
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mdocui/.github/main/assets/demo.gif" alt="mdocUI demo — streaming dashboard with charts, stats, and tables" width="800">
+</p>
 
 ```
 The Q4 results show strong growth across all segments.
 
-{% raw %}{% chart type="bar" labels=["Jan","Feb","Mar"] values=[120,150,180] /%}{% endraw %}
+{% chart type="bar" labels=["Jan","Feb","Mar"] values=[120,150,180] /%}
 
 Revenue grew **12%** quarter-over-quarter.
 
-{% raw %}{% callout type="info" title="Action Required" %}{% endraw %}
+{% callout type="info" title="Action Required" %}
 Review the pipeline before end of quarter.
-{% raw %}{% /callout %}{% endraw %}
+{% /callout %}
 
-{% raw %}{% button action="continue" label="Show by region" /%}{% endraw %}
-{% raw %}{% button action="continue" label="Export as PDF" /%}{% endraw %}
+{% button action="send" label="Show by region" /%}
+{% button action="send" label="Export as PDF" /%}
 ```
-
-Prose flows instantly during streaming. Components render when their tags are complete.
-
----
 
 ## Syntax: Markdown + Markdoc Tags
 
 mdocUI combines two syntaxes in a single stream:
 
 - **[Markdown](https://commonmark.org/)** -- the universal prose format created by John Gruber (2004), standardized by [CommonMark](https://github.com/commonmark/commonmark-spec). Handles headings, bold, italic, lists, links, code blocks -- everything an LLM already knows how to write.
-- **[Markdoc](https://github.com/markdoc/markdoc) `{% raw %}{% %}{% endraw %}` tags** -- the tag syntax from Stripe's Markdoc framework (2022, MIT). Markdoc extends Markdown with `{% raw %}{% %}{% endraw %}` custom tags for structured content.
+- **[Markdoc](https://github.com/markdoc/markdoc) `{% %}` tags** -- the tag syntax from Stripe's Markdoc framework (2022, MIT). Markdoc extends Markdown with `{% %}` custom tags for structured content.
 
-mdocUI borrows **only the `{% raw %}{% %}{% endraw %}` tag syntax** from Markdoc. We do not use Markdoc's parser, runtime, compiler, schema system, or config layer. We built our own streaming parser from scratch, purpose-built for token-by-token LLM output.
+mdocUI borrows **only the `{% %}` tag syntax** from Markdoc. We do not use Markdoc's parser, runtime, compiler, schema system, or config layer. We built our own streaming parser from scratch, purpose-built for token-by-token LLM output.
 
 ### Tag forms
 
 Self-closing (no body):
 
 ```
-{% raw %}{% tagname attr="value" /%}{% endraw %}
+{% tagname attr="value" /%}
 ```
 
 With body content:
 
 ```
-{% raw %}{% tagname attr="value" %}{% endraw %}
+{% tagname attr="value" %}
 Body content here -- can include markdown or nested tags.
-{% raw %}{% /tagname %}{% endraw %}
+{% /tagname %}
 ```
 
-### Why `{% raw %}{% %}{% endraw %}` works for streaming
+### Why `{% %}` works for streaming
 
-The character sequence `{% raw %}{%{% endraw %}` never appears in normal prose, standard markdown, or fenced code blocks. This makes it a reliable delimiter that a character-by-character streaming parser can detect without ambiguity -- no lookahead, no backtracking, no fragile heuristics.
+The character sequence `{%` never appears in normal prose, standard markdown, or fenced code blocks. This makes it a reliable delimiter that a character-by-character streaming parser can detect without ambiguity -- no lookahead, no backtracking, no fragile heuristics.
 
 The LLM writes both markdown **and** component tags in the same response. The parser separates them into prose nodes and component nodes as tokens arrive.
 
----
-
 ## Why mdocUI?
 
-| Approach | Prose? | Components? | Streaming? |
-|----------|--------|-------------|------------|
-| Plain markdown | Yes | No | Yes |
-| OpenUI Lang | No | Yes | Yes |
-| JSON blocks in markdown | Yes | Yes | Fragile |
-| JSX in markdown | Yes | Yes | Fragile |
-| **mdocUI** | **Yes** | **Yes** | **Yes** |
+| Approach | Prose? | Components? | Streaming? | Token efficient? |
+|----------|--------|-------------|------------|------------------|
+| Plain markdown | Yes | No | Yes | Yes |
+| OpenUI Lang | No | Yes | Yes | Yes |
+| JSON blocks in markdown | Yes | Yes | Fragile | No |
+| JSX in markdown | Yes | Yes | Fragile | No |
+| **mdocUI** | **Yes** | **Yes** | **Yes** | **Yes** |
 
-Markdoc's `{% raw %}{% %}{% endraw %}` delimiters are unambiguous — they never appear in normal prose or code, making streaming parsing reliable.
-
----
+Markdoc's `{% %}` delimiters are unambiguous — they never appear in normal prose or code, making streaming parsing reliable.
 
 ## Packages
 
@@ -93,25 +82,265 @@ Markdoc's `{% raw %}{% %}{% endraw %}` delimiters are unambiguous — they never
 |---------|-------------|--------|
 | [`@mdocui/core`](https://github.com/mdocui/mdocui/tree/main/packages/core) | Streaming parser, tokenizer, component registry, prompt generator | Alpha |
 | [`@mdocui/react`](https://github.com/mdocui/mdocui/tree/main/packages/react) | React renderer, 24 default components, `useRenderer` hook | Alpha |
+| [`@mdocui/ai-sdk`](https://github.com/mdocui/mdocui/tree/main/packages/ai-sdk) | `<MdocMessage>` for Vercel AI SDK `useChat` messages | Alpha |
+| [`@mdocui/ag-ui`](https://github.com/mdocui/mdocui/tree/main/packages/ag-ui) | Stream AG-UI agent runs into any mdocUI renderer | Alpha |
+| [`@mdocui/langchain`](https://github.com/mdocui/mdocui/tree/main/packages/langchain) | Stream LangChain and LangGraph output into any mdocUI renderer | Alpha |
+| [`@mdocui/web-components`](https://github.com/mdocui/mdocui/tree/main/packages/web-components) | `<mdoc-ui>` custom element — any framework, or none | Alpha |
 | [`@mdocui/cli`](https://github.com/mdocui/mdocui/tree/main/packages/cli) | Scaffold, generate system prompts, preview | Alpha |
 
----
+## Quick Start
 
-## 24 Built-in Components
+```bash
+pnpm add @mdocui/core @mdocui/react
+```
 
-**Layout:** `stack` `grid` `card` `divider` `accordion` `tabs` `tab`
+### 1. Generate a system prompt
 
-**Interactive:** `button` `button-group` `input` `textarea` `select` `checkbox` `toggle` `form`
+`generatePrompt()` merges two layers into one prompt: the **library layer** (tag syntax, component signatures, composition rules — auto-generated from the registry) and your **app layer** (preamble, domain rules, examples). You never write syntax docs manually.
 
-**Data:** `chart` `table` `stat` `progress`
+```typescript
+import { createRegistry, defaultGroups, generatePrompt } from '@mdocui/core'
 
-**Content:** `callout` `badge` `image` `code-block` `link`
+const registry = createRegistry()
+const systemPrompt = generatePrompt(registry, {
+  preamble: 'You are a helpful assistant.',
+  groups: defaultGroups,
+})
+// Pass systemPrompt to your LLM
+```
 
-All components render theme-neutral semantic HTML with `data-mdocui-*` attributes. They use `currentColor` and `inherit` — no hardcoded colors. They adapt to any light or dark theme automatically. Pass `classNames` to the Renderer for Tailwind or custom CSS, or swap in your own components entirely.
+### 2. Render streamed output
 
----
+```tsx
+import { Renderer, useRenderer } from '@mdocui/react'
 
-## How it works
+function Chat() {
+  const { nodes, isStreaming, push, done } = useRenderer()
+
+  // Call push(chunk) as tokens arrive from LLM
+  // Call done() when stream ends
+  // useRenderer batches renders to at most one per frame (~60fps) automatically
+
+  return (
+    <Renderer
+      nodes={nodes}
+      isStreaming={isStreaming}
+      onAction={(event) => {
+        if (event.type === 'send') {
+          sendMessage(event.text)
+        }
+      }}
+      onError={(event) => {
+        console.error(`Component ${event.componentName} failed:`, event.error)
+      }}
+    />
+  )
+}
+```
+
+### 3. Handle actions and errors
+
+Every interactive component fires through a single `onAction` callback:
+
+```typescript
+onAction={(event) => {
+  switch (event.type) {
+    case 'send':
+      // Post event.text as the user's next message
+      break
+    case 'form_submit':
+      // event.formState has all field values
+      break
+    case 'link_click':
+      // event.href has the URL, when the link has one
+      break
+  }
+}}
+```
+
+Catch component rendering errors with `onError`:
+
+```typescript
+onError={(event) => {
+  console.error(`${event.componentName} failed to render:`, event.error)
+  // event.props contains the props that caused the error
+}}
+```
+
+## Custom Components
+
+Every component receives `ComponentProps` and can be swapped:
+
+```typescript
+interface ComponentProps<P = Record<string, unknown>> {
+  name: string
+  props: P
+  children?: React.ReactNode
+  className?: string
+  onAction: ActionHandler
+  isStreaming: boolean
+  isOpen: boolean        // true until the component's closing tag arrives
+}
+```
+
+Props are checked against the component's schema before they reach your component. Valid props arrive parsed, with values coerced (`"3"` becomes `3`) and defaults filled in. Invalid props still render, as the raw values the model wrote, and the renderer logs a warning once the stream ends.
+
+### Add your own components
+
+Define a component once: the schema the model is prompted with and the React
+component that renders it, with props typed from the schema.
+
+```tsx
+// definitions.ts: imports only @mdocui/core, so server code can use it
+import { defineComponent } from '@mdocui/core'
+import { z } from 'zod'
+
+export const weather = defineComponent({
+  name: 'weather',
+  description: 'Current weather for a city',
+  props: z.object({ city: z.string(), tempC: z.number() }),
+  children: 'none',
+})
+```
+
+```ts
+// Server: the prompt includes the built-ins plus yours
+import { createRegistry, generatePrompt } from '@mdocui/core'
+import { weather } from './definitions'
+
+const systemPrompt = generatePrompt(createRegistry([weather]))
+```
+
+```tsx
+// Client: pair the definition with its renderer; props are typed from the schema
+import { component, Renderer, useRenderer } from '@mdocui/react'
+import { weather } from './definitions'
+
+const components = [
+  component(weather, ({ props }) => <p>{props.city}: {props.tempC}°C</p>),
+]
+
+const { nodes } = useRenderer({ components })
+<Renderer nodes={nodes} components={components} />
+```
+
+Keep the list at module level so it is the same array on every render.
+
+### Override built-in components
+
+Pass a built-in's name to `component()` to restyle it:
+
+```tsx
+const components = [
+  component('button', MyButton),     // swap just the button
+  component('card', MyShadcnCard),   // use your shadcn card
+]
+
+<Renderer nodes={nodes} components={components} />
+```
+
+### Tailwind / className support
+
+Pass per-component classes via `classNames`, keyed by tag name (`'button-group'`, `'code-block'`):
+
+```tsx
+<Renderer
+  nodes={nodes}
+  classNames={{
+    button: 'bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-4 py-2',
+    card: 'border border-gray-200 rounded-xl p-6 shadow-sm',
+    callout: 'border-l-4 pl-4 py-3',
+    'code-block': 'rounded-md bg-zinc-900 text-zinc-100',
+  }}
+/>
+```
+
+### Bring your own components entirely
+
+```tsx
+import { buttonEvent } from '@mdocui/core'
+import { component } from '@mdocui/react'
+
+const shadcnComponents = [
+  component('button', ({ props, onAction }) => (
+    <Button onClick={() => onAction(buttonEvent(props, String(props.action), String(props.label)))}>
+      {String(props.label)}
+    </Button>
+  )),
+  component('card', ({ props, children }) => (
+    <Card><CardHeader>{String(props.title)}</CardHeader><CardContent>{children}</CardContent></Card>
+  )),
+]
+
+<Renderer nodes={nodes} components={shadcnComponents} />
+```
+
+`buttonEvent(props, action, label)` builds the event a built-in button would fire: `send` for `action="send"`, otherwise `button_click` with any extra props as `params`.
+
+## Upgrading from 0.8
+
+**Components are a list built with `component()`.** `defaultComponents`, `ComponentMap`, `createDefaultRegistry`, the `registry` option of `useRenderer` and the `registry` prop of `Renderer` are gone. The built-ins are always included; a component with a built-in's name replaces it.
+
+```tsx
+// 0.8
+import { createDefaultRegistry, defaultComponents, Renderer, useRenderer } from '@mdocui/react'
+
+const registry = createDefaultRegistry()
+const { nodes } = useRenderer({ registry })
+<Renderer nodes={nodes} components={{ ...defaultComponents, button: MyButton }} />
+
+// 0.9
+import { component, Renderer, useRenderer } from '@mdocui/react'
+
+const components = [component('button', MyButton)]
+const { nodes } = useRenderer({ components })
+<Renderer nodes={nodes} components={components} />
+```
+
+**Build prompt registries with `createRegistry()` from `@mdocui/core`.** It returns the built-ins plus the definitions you pass. `ComponentRegistry` and `registerAll` still work if you need a registry without the built-ins.
+
+```ts
+// 0.8
+const registry = new ComponentRegistry()
+registry.registerAll(allDefinitions)
+registry.register(weather)
+
+// 0.9
+const registry = createRegistry([weather])
+```
+
+**`ActionEvent` is a union; narrow on `type`.** `tagName` is gone, and each event carries only its own fields. A button with `action="send"` fires a `send` event whose `text` is the button's label. Regenerate your system prompt so the model writes `action="send"` buttons.
+
+```ts
+// 0.8
+if (event.action === 'continue') sendMessage(event.label)
+
+// 0.9
+if (event.type === 'send') sendMessage(event.text)
+```
+
+| Event | Fields |
+|-------|--------|
+| `button_click` | `action`, `label`, `params?` |
+| `form_submit` | `action`, `formName`, `formState` |
+| `select_change` | `action`, `name`, `value` |
+| `link_click` | `action`, `label`, `href?` |
+| `send` | `text` |
+
+**Custom buttons fire events with `buttonEvent()`.**
+
+```tsx
+// 0.8
+onAction({ type: 'button_click', action: props.action, label: props.label, tagName: 'button' })
+
+// 0.9
+import { buttonEvent } from '@mdocui/core'
+onAction(buttonEvent(props, String(props.action), String(props.label)))
+```
+
+**Components receive validated props.** Props are parsed against the schema (coerced, defaults filled) before rendering; invalid props are passed through raw. `ComponentProps` gains `isOpen`, and takes a type parameter for the props.
+
+## Architecture
 
 | Layer | Role |
 |-------|------|
@@ -120,164 +349,94 @@ All components render theme-neutral semantic HTML with `data-mdocui-*` attribute
 | **ComponentRegistry** | Validates tag names and props via Zod schemas |
 | **Renderer** | Maps AST nodes to React components with error boundaries and animations |
 
-The core is framework-agnostic pure TypeScript. React adapter ships today. Vue, Svelte, and Angular adapters can follow the same pattern.
+The core is framework-agnostic. `@mdocui/react` is one adapter — Vue, Svelte, and Angular adapters can follow the same pattern.
 
----
+## Available Components
 
-## Quick Start
+### Layout
+`stack` `grid` `card` `divider` `accordion` `tabs` `tab`
 
-### 1. Generate a system prompt
+### Interactive
+`button` `button-group` `input` `textarea` `select` `checkbox` `toggle` `form`
 
-```typescript
-import { generatePrompt } from '@mdocui/core'
-import { createDefaultRegistry, defaultGroups } from '@mdocui/react'
+### Data
+`chart` `table` `stat` `progress`
 
-const registry = createDefaultRegistry()
-const systemPrompt = generatePrompt(registry, {
-  preamble: 'You are a helpful assistant.',
-  groups: defaultGroups,
-})
+### Content
+`callout` `badge` `image` `code-block` `link`
+
+All components render theme-neutral semantic HTML with `data-mdocui-*` attributes. They use `currentColor` and `inherit` — no hardcoded colors. They adapt to any light or dark theme automatically. Style them with CSS, Tailwind `classNames`, or swap in your own components entirely.
+
+## Development
+
+```bash
+# Install
+pnpm install
+
+# Build all packages
+pnpm build
+
+# Run tests
+pnpm test
+
+# Lint
+pnpm lint
+
+# Run playground
+pnpm playground
 ```
 
-### 2. Render streamed output
+## Contributing
 
-```tsx
-import { Renderer, defaultComponents, useRenderer, createDefaultRegistry } from '@mdocui/react'
+Contributions are welcome! See [CONTRIBUTING.md](https://github.com/mdocui/mdocui/blob/main/CONTRIBUTING.md) for the full guide.
 
-const registry = createDefaultRegistry()
+1. Fork the repo
+2. Create a feature branch (`git checkout -b feature/my-change`)
+3. Make your changes with tests
+4. Run `pnpm test && pnpm lint`
+5. Open a pull request
 
-function Chat() {
-  const { nodes, isStreaming, push, done } = useRenderer({ registry })
+## For AI Agents
 
-  // Call push(chunk) as tokens arrive from your LLM
-  // Call done() when the stream ends
+- [SKILL.md](https://github.com/mdocui/mdocui/blob/main/SKILL.md) — implementation guide for AI coding agents
+- [llms.txt](https://mdocui.github.io/llms.txt) — machine-readable project summary for LLM crawlers
 
-  return (
-    <Renderer
-      nodes={nodes}
-      components={defaultComponents}
-      isStreaming={isStreaming}
-      onAction={(event) => {
-        if (event.action === 'continue') {
-          sendMessage(event.label)
-        }
-      }}
-    />
-  )
-}
+**Install as a Claude Code skill:**
+
+Project-level (current project only):
+```bash
+mkdir -p .claude/skills/mdocui
+curl -o .claude/skills/mdocui/SKILL.md https://raw.githubusercontent.com/mdocui/mdocui/main/SKILL.md
 ```
 
-### 3. Handle actions
-
-```typescript
-onAction={(event) => {
-  switch (event.action) {
-    case 'continue':
-      // Send event.label as a new user message
-      break
-    case 'submit:formName':
-      // event.formState has all field values
-      break
-    case 'open_url':
-      // event.params.url has the URL
-      break
-  }
-}}
+Personal (available in all your projects):
+```bash
+mkdir -p ~/.claude/skills/mdocui
+curl -o ~/.claude/skills/mdocui/SKILL.md https://raw.githubusercontent.com/mdocui/mdocui/main/SKILL.md
 ```
 
----
+Then invoke with `/mdocui` in Claude Code.
 
-## Links
+## Roadmap
 
-- [Live Demo](https://mdocui.vercel.app)
-- [Live Demo — E-commerce](https://mdocui.vercel.app/demo/ecommerce)
-- [Playground](https://mdocui.vercel.app/playground)
-- [GitHub Repository](https://github.com/mdocui/mdocui)
-- [Examples Repository](https://github.com/mdocui/examples)
-- [@mdocui/core README](https://github.com/mdocui/mdocui/tree/main/packages/core)
-- [@mdocui/react README](https://github.com/mdocui/mdocui/tree/main/packages/react)
-- [npm](https://www.npmjs.com/org/mdocui)
+**Renderers**
+- `@mdocui/vue` — Vue 3 renderer
+- `@mdocui/svelte` — Svelte 5 renderer
+- `@mdocui/solid` — SolidJS renderer
 
----
+**Integrations**
+- `@mdocui/nextjs` — App Router helpers, RSC-safe imports, route handler template
 
-## Verbosity Prompt Modes
+**Developer tools**
+- `@mdocui/devtools` — browser panel for AST inspection, parse meta, streaming state
+- VS Code extension — syntax highlighting and autocomplete for `{% %}` tags
 
-`generatePrompt` accepts a `verbosity` option that controls the size of the generated system prompt:
+**Milestone**
+- v1.0.0 — stable API, frozen component props, CHANGELOG
 
-```typescript
-generatePrompt(registry, {
-  preamble: 'You are a helpful assistant.',
-  groups: defaultGroups,
-  verbosity: 'minimal',   // 'minimal' | 'default' | 'detailed'
-})
-```
+Have an idea? [Open a suggestion issue](https://github.com/mdocui/mdocui/issues/new?labels=enhancement&title=Suggestion:+).
 
-- **`minimal`** — compact prompt with just tag names and essential syntax. Best for models with small context windows or when you want to save tokens.
-- **`default`** — balanced prompt with component signatures and basic composition rules.
-- **`detailed`** — full prompt with all prop descriptions, examples, and composition guidance.
+## License
 
----
-
-## contextData
-
-Pass arbitrary app-level data to all components via the Renderer:
-
-```tsx
-<Renderer
-  nodes={nodes}
-  components={defaultComponents}
-  contextData={{ userId: '123', theme: 'dark', locale: 'en-US' }}
-/>
-```
-
-Components receive `contextData` through the renderer context. Use it to pass user info, feature flags, or any data your custom components need without threading props through the LLM.
-
----
-
-## Shimmer Placeholders
-
-While a component tag is still streaming in, mdocUI shows an animated shimmer placeholder. This gives users immediate visual feedback that a component is loading.
-
-The built-in `ComponentShimmer` renders three pulsing bars inside a bordered container, using `currentColor` so it adapts to any theme.
-
-To customize the loading state, pass `renderPendingComponent`:
-
-```tsx
-<Renderer
-  nodes={nodes}
-  components={defaultComponents}
-  isStreaming={isStreaming}
-  meta={meta}
-  renderPendingComponent={(pendingTag) => (
-    <div className="my-loading-skeleton">Loading {pendingTag}...</div>
-  )}
-/>
-```
-
-Set `renderPendingComponent={null}` to disable shimmer entirely.
-
----
-
-## Prop Validation
-
-When a `registry` is passed to the Renderer, mdocUI validates component props against their Zod schemas after streaming completes. Invalid props trigger a console warning:
-
-```
-[mdocui] <chart> invalid props: Expected string, received number at "title"
-```
-
-This catches LLM hallucinations early. Pass the registry to enable:
-
-```tsx
-<Renderer
-  nodes={nodes}
-  components={defaultComponents}
-  registry={registry}
-/>
-```
-
-Validation only runs when `isStreaming` is `false`, so it never blocks the live stream.
-
----
-
-MIT License · Built by [pnutmath](https://github.com/pnutmath)
+[MIT](https://github.com/mdocui/mdocui/blob/main/LICENSE)
+{% endraw %}
