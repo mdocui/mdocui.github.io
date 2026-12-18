@@ -15,7 +15,7 @@ LLMs write natural markdown **and** drop interactive UI components in the same s
 **Key features:** built-in prose rendering, component merging, CLI scaffolder, error boundaries, streaming animations, shimmer placeholders, prop validation, context data passthrough, configurable prompt verbosity, and accessible components.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mdocui/.github/main/assets/demo.gif" alt="mdocUI demo — streaming dashboard with charts, stats, and tables" width="800">
+  <img src="https://raw.githubusercontent.com/mdocui/.github/main/assets/demo-ecommerce.gif" alt="mdocUI demo — streaming dashboard with charts, stats, and tables" width="800">
 </p>
 
 <table>
