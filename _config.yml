@@ -6,6 +6,6 @@ plugins:
   - jekyll-remote-theme
 color_scheme: dark
 aux_links:
-  Live Demo: https://mdocui.vercel.app
+  Live Demo: https://mdocui.dev
   GitHub: https://github.com/mdocui/mdocui
   npm: https://www.npmjs.com/org/mdocui
