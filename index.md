@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Home
+canonical_url: https://mdocui.dev/docs
 ---
 
 {% raw %}
