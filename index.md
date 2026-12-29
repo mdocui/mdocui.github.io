@@ -93,6 +93,7 @@ The [full comparison](https://mdocui.dev/docs/mdocui-vs-openui-json-render-and-a
 | [`@mdocui/ag-ui`](https://github.com/mdocui/mdocui/tree/main/packages/ag-ui) | Stream AG-UI agent runs into any mdocUI renderer | Beta |
 | [`@mdocui/langchain`](https://github.com/mdocui/mdocui/tree/main/packages/langchain) | Stream LangChain and LangGraph output into any mdocUI renderer | Beta |
 | [`@mdocui/web-components`](https://github.com/mdocui/mdocui/tree/main/packages/web-components) | `<mdoc-ui>` custom element — any framework, or none | Beta |
+| [`@mdocui/devtools`](https://github.com/mdocui/mdocui/tree/main/packages/devtools) | `<mdoc-devtools>` panel to inspect and replay a streamed reply | Beta |
 | [`@mdocui/cli`](https://github.com/mdocui/mdocui/tree/main/packages/cli) | Scaffold, generate system prompts, preview | Beta |
 
 ## Quick Start
@@ -173,6 +174,10 @@ onError={(event) => {
   // event.props contains the props that caused the error
 }}
 ```
+
+### 4. Find out why a reply looks wrong
+
+Add the [devtools](https://mdocui.dev/docs/devtools) panel while you develop. It shows the parsed tree, errors and wrong props, and replays a reply chunk by chunk.
 
 ## Custom Components
 
@@ -283,6 +288,98 @@ const shadcnComponents = [
 ```
 
 `buttonEvent(props, action, label)` builds the event a built-in button would fire: `send` for `action="send"`, otherwise `button_click` with any extra props as `params`.
+
+## Devtools
+
+`@mdocui/devtools` is a panel for finding out why a reply looks wrong. It floats over your page: a small button in the bottom right corner opens it. Use it while you develop, with any framework.
+
+Try it in the [playground](https://mdocui.dev/playground): click **mdocUI devtools** and press Play.
+
+```bash
+pnpm add -D @mdocui/devtools
+```
+
+### What you can see
+
+- **The tree**: every component in the reply with its props, updated as text streams in
+- **The parser**: which tags are open and which one is being read
+- **Errors**: unknown, unclosed or mismatched tags
+- **Invalid props**: shown beside the component
+
+For `{% chart type="pizza" labels=["A"] values=[1] /%}` the panel shows:
+
+```
+chart type="pizza" labels=["A"] values=[1]
+| type: Invalid option: expected one of "bar"|"line"|"pie"|"donut"
+```
+
+### Use it in React
+
+```tsx
+// Devtools.tsx
+import { createRegistry } from '@mdocui/core'
+import '@mdocui/devtools'
+import type { MdocDevtoolsElement } from '@mdocui/devtools'
+import { type HTMLAttributes, type RefAttributes, useEffect, useRef } from 'react'
+import { components } from './components' // the list you pass to useRenderer
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'mdoc-devtools': HTMLAttributes<HTMLElement> & RefAttributes<MdocDevtoolsElement>
+    }
+  }
+}
+
+const registry = createRegistry(components)
+
+export function Devtools({ text, streaming }: { text: string; streaming: boolean }) {
+  const ref = useRef<MdocDevtoolsElement>(null)
+  useEffect(() => {
+    if (ref.current) ref.current.registry = registry
+  }, [])
+  useEffect(() => {
+    ref.current?.replaceContent(text, { streaming })
+  }, [text, streaming])
+  return <mdoc-devtools ref={ref} />
+}
+```
+
+Render it at the end of your app with the text of the latest reply: `<Devtools text={text} streaming={isStreaming} />`.
+
+### Use it with web components
+
+Feed the panel the same chunks as `<mdoc-ui>`:
+
+```html
+<mdoc-ui></mdoc-ui>
+<mdoc-devtools></mdoc-devtools>
+
+<script type="module">
+  import '@mdocui/web-components'
+  import '@mdocui/devtools'
+
+  const ui = document.querySelector('mdoc-ui')
+  const devtools = document.querySelector('mdoc-devtools')
+
+  for await (const chunk of response) {
+    ui.push(chunk)
+    devtools.push(chunk)
+  }
+  ui.done()
+  devtools.done()
+</script>
+```
+
+Call `devtools.reset()` before each new reply.
+
+### Replay a reply
+
+Some problems only show partway through a stream. Once a reply has ended, go through it again: play, pause, step one chunk at a time, or drag the slider to any position. A smaller chunk size cuts tags in more places. There are two samples to try, one with tags cut in the middle and one that ends without a closing tag.
+
+Replay happens in the panel only. Your page keeps showing the finished reply.
+
+The [package README](https://github.com/mdocui/mdocui/tree/main/packages/devtools#readme) lists every field and method.
 
 ## Upgrading from 0.8
 
@@ -517,7 +614,6 @@ Then invoke with `/mdocui` in Claude Code.
 - `@mdocui/nextjs` — App Router helpers, RSC-safe imports, route handler template
 
 **Developer tools**
-- `@mdocui/devtools` — browser panel for AST inspection, parse meta, streaming state
 - VS Code extension — syntax highlighting and autocomplete for `{% %}` tags
 
 **Milestone**
