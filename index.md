@@ -9,9 +9,9 @@ canonical_url: https://mdocui.dev/docs
 
 > **Beta** -- mdocUI is under active development. The API may change between minor versions. We follow [semver](https://semver.org/) and will reach 1.0 once the API stabilizes.
 
-Generative UI library for LLMs using Markdoc `{% %}` tag syntax inline with markdown prose.
+Open-source generative UI library for AI chat and apps. Works with React, or with any framework through web components.
 
-LLMs write natural markdown **and** drop interactive UI components in the same stream — charts, buttons, forms, tables, cards, and more. No custom DSL to learn, no JSON blocks, no JSX confusion.
+The model writes normal markdown and adds charts, forms, tables, cards and buttons where they help, using [Markdoc](https://github.com/markdoc/markdoc) `{% %}` tags. mdocUI renders both as the reply streams in.
 
 **Key features:** built-in prose rendering, component merging, CLI scaffolder, error boundaries, streaming animations, shimmer placeholders, prop validation, context data passthrough, configurable prompt verbosity, and accessible components.
 
@@ -66,21 +66,22 @@ Body content here -- can include markdown or nested tags.
 
 ### Why `{% %}` works for streaming
 
-The character sequence `{%` never appears in normal prose, standard markdown, or fenced code blocks. This makes it a reliable delimiter that a character-by-character streaming parser can detect without ambiguity -- no lookahead, no backtracking, no fragile heuristics.
+The character sequence `{%` is rare in normal prose and has no meaning in standard markdown, so a streaming parser can spot a tag as it arrives. Liquid and Jinja templates use it too, so template code inside backticks or a code block stays as text.
 
 The LLM writes both markdown **and** component tags in the same response. The parser separates them into prose nodes and component nodes as tokens arrive.
 
 ## Why mdocUI?
 
-| Approach | Prose? | Components? | Streaming? | Token efficient? |
-|----------|--------|-------------|------------|------------------|
-| Plain markdown | Yes | No | Yes | Yes |
-| OpenUI Lang | No | Yes | Yes | Yes |
-| JSON blocks in markdown | Yes | Yes | Fragile | No |
-| JSX in markdown | Yes | Yes | Fragile | No |
-| **mdocUI** | **Yes** | **Yes** | **Yes** | **Yes** |
+Tags sit directly in the markdown, so text and UI stay in the order the model wrote them. There is no separate code block or JSON to parse.
 
-Markdoc's `{% %}` delimiters are unambiguous — they never appear in normal prose or code, making streaming parsing reliable.
+| | The model writes | Text and UI in one reply | Renderers |
+|---|---|---|---|
+| **mdocUI** | Markdown with `{% %}` tags | Yes, a tag goes anywhere in the text | React, web components |
+| [OpenUI](https://github.com/thesysdev/openui) | OpenUI Lang | Yes, with `inlineMode`: the UI goes in a fenced code block | React, React Native, Vue, Svelte, Angular, SwiftUI, Jetpack Compose |
+| [json-render](https://github.com/vercel-labs/json-render) | JSON patches | Yes, with inline mode: text first, then patches | React, React Native, Vue, Svelte, Solid |
+| [AI SDK](https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces) | Text and tool calls | Yes, as separate message parts | React, Vue, Svelte, Angular |
+
+OpenUI and json-render already have native Vue and Svelte renderers. Ours are [planned](https://mdocui.dev/docs#roadmap); until then, use the web component. The [full comparison](https://mdocui.dev/docs/mdocui-vs-openui-json-render-and-ai-sdk) shows the same reply in each format and when to pick which.
 
 ## Packages
 
@@ -401,6 +402,94 @@ Contributions are welcome! See [CONTRIBUTING.md](https://github.com/mdocui/mdocu
 3. Make your changes with tests
 4. Run `pnpm test && pnpm lint`
 5. Open a pull request
+
+## mdocUI vs OpenUI, json-render and AI SDK
+
+How four open-source ways to show charts, forms and cards in an AI reply differ, and when to pick each one.
+
+Checked against each project's own docs on 29 December 2026. We make mdocUI, so please [tell us](https://github.com/mdocui/mdocui/issues) if something here is wrong or out of date.
+
+### Which one to pick
+
+- **mdocUI**: your replies are mostly text, with a chart, form or button where it helps.
+- **OpenUI**: the UI is the reply, such as a whole dashboard, or you need native renderers for Vue, Svelte, Angular, React Native, SwiftUI or Jetpack Compose.
+- **json-render**: you want the UI as JSON that you can store, check or edit with other tools, or you want ready-made shadcn/ui components.
+- **AI SDK tool calls**: you have a few fixed widgets, and each one shows the result of a tool, such as a weather card.
+
+### Side by side
+
+| | mdocUI | OpenUI | json-render | AI SDK |
+|---|---|---|---|---|
+| The model writes | Markdown with `{% %}` tags | OpenUI Lang, one statement per line | JSON patches, one per line | Text and tool calls |
+| Text and UI in one reply | Yes, a tag goes anywhere in the text | Yes, with `inlineMode`: the UI goes in a fenced code block | Yes, with inline mode: text first, then patches | Yes, as separate message parts |
+| Who decides the layout | The model | The model | The model | You, one component per tool |
+| Renderers | React, web components | React, React Native, Vue, Svelte, Angular, SwiftUI, Jetpack Compose | React, React Native, Vue, Svelte, Solid | React, Vue, Svelte, Angular |
+| Ready-made components | 24, unstyled | Charts, forms, tables, layouts and more | 36, built on shadcn/ui | None, you write your own |
+| Writes the system prompt for you | Yes | Yes | Yes | Not needed, the model reads your tool definitions |
+| License | MIT | MIT | Apache 2.0 | Apache 2.0 |
+
+### The same reply in each format
+
+A sentence, a bar chart, then another sentence. In OpenUI and json-render the component names come from your own library, so yours may differ.
+
+**mdocUI**
+
+```
+Sales grew every quarter.
+
+{% chart type="bar" labels=["Q1","Q2","Q3"] values=[120,150,180] /%}
+
+Q3 was the best so far.
+```
+
+**OpenUI**, with `inlineMode` on
+
+````
+Sales grew every quarter.
+
+```openui-lang
+root = BarChart(["Q1", "Q2", "Q3"], [120, 150, 180])
+```
+
+Q3 was the best so far.
+````
+
+**json-render**, in inline mode. Its docs ask the model to write the text first, so both sentences come before the chart.
+
+```
+Sales grew every quarter. Q3 was the best so far.
+
+{"op":"add","path":"/root","value":"chart-1"}
+{"op":"add","path":"/elements/chart-1","value":{"type":"BarChart","props":{"labels":["Q1","Q2","Q3"],"values":[120,150,180]},"children":[]}}
+```
+
+**AI SDK**. The model calls a tool you defined, and your code draws a component for that part of the message.
+
+```tsx
+message.parts.map((part, i) => {
+  if (part.type === 'text') return <p key={i}>{part.text}</p>
+  if (part.type === 'tool-showChart' && part.state === 'output-available') {
+    return <BarChart key={i} {...part.output} />
+  }
+  return null
+})
+```
+
+### Where mdocUI is behind
+
+- It is in beta, so the API can change between minor versions.
+- There is no native Vue, Svelte or mobile renderer yet. In Vue and Svelte you can use the [`<mdoc-ui>` element](https://github.com/mdocui/mdocui/tree/main/packages/web-components).
+- A tag shows up once its closing `%}` arrives, so a chart with a lot of data appears all at once. A card or form opens first and fills in as its content streams.
+
+### Using mdocUI with the AI SDK
+
+You don't have to choose between these two. `useChat` can carry the messages while `@mdocui/ai-sdk` draws the tags in the text, and tool calls keep working. The [AI SDK example](https://mdocui.dev/examples/vercel-ai-sdk-generative-ui) has the full code.
+
+### Sources
+
+- OpenUI: [renderers](https://www.openui.com/docs/surfaces), [`inlineMode`](https://www.openui.com/docs/openui-lang/incremental-editing), [repository](https://github.com/thesysdev/openui)
+- json-render: [inline mode](https://json-render.dev/docs/generation-modes), [renderers and components](https://github.com/vercel-labs/json-render)
+- AI SDK: [generative UI](https://ai-sdk.dev/docs/ai-sdk-ui/generative-user-interfaces), [supported frameworks](https://ai-sdk.dev/docs/ai-sdk-ui/overview)
 
 ## For AI Agents
 
