@@ -11,6 +11,7 @@ mdocUI lets LLMs write natural markdown AND drop interactive UI components (char
 - @mdocui/core: Streaming parser, component registry, Zod validation, system prompt generator
 - @mdocui/react: React renderer, 24 theme-neutral components, useRenderer hook
 - @mdocui/web-components: <mdoc-ui> custom element for any framework, or none
+- @mdocui/devtools: <mdoc-devtools> panel to inspect and replay a streamed reply
 - @mdocui/ai-sdk: <MdocMessage> for AI SDK useChat messages
 - @mdocui/ag-ui: stream AG-UI agent runs into a renderer
 - @mdocui/langchain: stream LangChain and LangGraph output into a renderer
@@ -19,9 +20,10 @@ mdocUI lets LLMs write natural markdown AND drop interactive UI components (char
 ## How to use
 
 1. Install: pnpm add @mdocui/core @mdocui/react
-2. Generate system prompt: generatePrompt(createRegistry([...yourDefinitions]), { preamble, groups, rules, examples })
+2. Generate system prompt: generatePrompt(createRegistry([...yourDefinitions]), { preamble, groups, additionalRules, examples })
 3. Pass system prompt to any LLM (Anthropic, OpenAI, Google, etc.)
-4. Render streamed output: const { nodes } = useRenderer({ components }); <Renderer nodes={nodes} components={components} onAction={onAction} />
+4. Render streamed output: const { nodes, meta, isStreaming, push, done, reset } = useRenderer({ components }); <Renderer nodes={nodes} meta={meta} isStreaming={isStreaming} components={components} onAction={onAction} />
+   Call reset() before each reply, push(chunk) as text arrives, and done() at the end.
    components is a list built with component(definition, render); built-ins are always included and a same-named component replaces one.
 5. Handle actions: onAction receives a typed event; a button with action="send" fires { type: 'send', text }, so send text back to the model.
 
@@ -34,6 +36,6 @@ With body: {% tagname %} content {% /tagname %}
 
 - GitHub: https://github.com/mdocui/mdocui
 - npm: https://www.npmjs.com/org/mdocui
-- Documentation: https://mdocui.github.io
+- Documentation: https://mdocui.dev/docs
 - Examples: https://github.com/mdocui/examples
 - Skill file: https://github.com/mdocui/mdocui/blob/main/SKILL.md
