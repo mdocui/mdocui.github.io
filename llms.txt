@@ -1,25 +1,25 @@
 # mdocUI
 
-> Generative UI library for LLMs using Markdoc {% %} tag syntax inline with markdown prose.
+> Generative UI library for LLMs using Markdoc `{% %}` tag syntax inline with markdown prose
 
-## What it does
+## Overview
 
-mdocUI lets LLMs write natural markdown AND drop interactive UI components (charts, buttons, forms, tables, cards) in the same stream. The parser separates prose from component tags as tokens arrive. No custom DSL, no JSON blocks, no JSX.
+mdocUI lets LLMs write natural markdown and drop interactive UI components in the same stream using Markdoc `{% %}` tag syntax. The streaming parser tokenizes chunks character-by-character and the React renderer displays 24 theme-neutral components: charts, buttons, forms, tables, cards, and more.
 
 ## Packages
 
-- @mdocui/core: Streaming parser, component registry, Zod validation, system prompt generator
-- @mdocui/react: React renderer, 24 theme-neutral components, useRenderer hook
-- @mdocui/web-components: <mdoc-ui> custom element for any framework, or none
-- @mdocui/devtools: <mdoc-devtools> panel to inspect and replay a streamed reply
-- @mdocui/ai-sdk: <MdocMessage> for AI SDK useChat messages
-- @mdocui/ag-ui: stream AG-UI agent runs into a renderer
-- @mdocui/langchain: stream LangChain and LangGraph output into a renderer
-- @mdocui/cli: Scaffold projects (including a useMdocStream hook), generate system prompts, preview
+- [@mdocui/core](https://www.npmjs.com/package/@mdocui/core): Streaming parser, component registry, system prompt generator
+- [@mdocui/react](https://www.npmjs.com/package/@mdocui/react): React renderer, 24 theme-neutral components, useRenderer hook
+- [@mdocui/cli](https://www.npmjs.com/package/@mdocui/cli): Project scaffolder, preview server, prompt generator
+- [@mdocui/web-components](https://www.npmjs.com/package/@mdocui/web-components): <mdoc-ui> custom element for any framework or none
+- [@mdocui/devtools](https://www.npmjs.com/package/@mdocui/devtools): <mdoc-devtools> panel to inspect and replay a streamed reply
+- [@mdocui/ai-sdk](https://www.npmjs.com/package/@mdocui/ai-sdk): MdocMessage for Vercel AI SDK useChat
+- [@mdocui/ag-ui](https://www.npmjs.com/package/@mdocui/ag-ui): Stream AG-UI agent runs into a renderer
+- [@mdocui/langchain](https://www.npmjs.com/package/@mdocui/langchain): Stream LangChain and LangGraph output
 
 ## How to use
 
-1. Install: pnpm add @mdocui/core @mdocui/react
+1. Install: `pnpm add @mdocui/core @mdocui/react`
 2. Generate system prompt: generatePrompt(createRegistry([...yourDefinitions]), { preamble, groups, additionalRules, examples })
 3. Pass system prompt to any LLM (Anthropic, OpenAI, Google, etc.)
 4. Render streamed output: const { nodes, meta, isStreaming, push, done, reset } = useRenderer({ components }); <Renderer nodes={nodes} meta={meta} isStreaming={isStreaming} components={components} onAction={onAction} />
@@ -27,15 +27,49 @@ mdocUI lets LLMs write natural markdown AND drop interactive UI components (char
    components is a list built with component(definition, render); built-ins are always included and a same-named component replaces one.
 5. Handle actions: onAction receives a typed event; a button with action="send" fires { type: 'send', text }, so send text back to the model.
 
+## Key Concepts
+
+- Markdoc `{% %}` tag syntax for inline UI with prose
+- Streaming-first: character-by-character tokenizer handles partial chunks
+- Two-layer prompt system: library auto-generates syntax docs, app adds domain context
+- Theme-neutral: components use currentColor/inherit, consumers style via classNames
+- One-shot interactions: buttons disable after click, forms lock after submit
+- Error boundaries: per-component recovery, one failure won't crash the tree
+
 ## Syntax
 
-Self-closing: {% tagname attr="value" /%}
-With body: {% tagname %} content {% /tagname %}
+Self-closing tag:
+{% button action="continue" label="Click me" /%}
+
+Body tag:
+{% card title="Hello" %}
+Content here with **markdown** support.
+{% /card %}
+
+Nested:
+{% card title="Dashboard" %}
+{% grid cols=3 %}
+{% stat label="Revenue" value="$12K" /%}
+{% /grid %}
+{% /card %}
+
+## Components (24)
+
+Layout: stack, grid, card, divider, accordion, tabs, tab
+Interactive: button, button-group, input, textarea, select, checkbox, toggle, form
+Data: chart, table, stat, progress
+Content: callout, badge, image, code-block, link
 
 ## Links
 
-- GitHub: https://github.com/mdocui/mdocui
-- npm: https://www.npmjs.com/org/mdocui
-- Documentation: https://mdocui.dev/docs
-- Examples: https://github.com/mdocui/examples
-- Skill file: https://github.com/mdocui/mdocui/blob/main/SKILL.md
+- [Documentation](https://mdocui.dev/docs): install, syntax, components and prompts. Every docs page has a .md version, such as https://mdocui.dev/docs/quick-start.md
+- [Quick start](https://mdocui.dev/docs/quick-start): from install to a first streamed answer
+- [Devtools](https://mdocui.dev/docs/devtools): see why a reply looks wrong, and replay it
+- [Demos](https://mdocui.dev/demo): nine chats to try, each with its code
+- [Vercel AI SDK example](https://mdocui.dev/examples/vercel-ai-sdk-generative-ui): useChat, streamText and a tool call
+- [AG-UI example](https://mdocui.dev/examples/ag-ui-generative-ui): an agent that sends AG-UI events
+- [LangGraph example](https://mdocui.dev/examples/langgraph-generative-ui): a LangChain agent streamed to the page
+- [Playground](https://mdocui.dev/playground): write markup, see it render and replay it in the devtools panel
+- [GitHub](https://github.com/mdocui/mdocui): source and issues
+- [SKILL.md](https://github.com/mdocui/mdocui/blob/main/SKILL.md): instructions for coding agents
+- [npm](https://www.npmjs.com/org/mdocui): all packages
