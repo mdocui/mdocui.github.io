@@ -293,7 +293,7 @@ const shadcnComponents = [
 
 ## Devtools
 
-`@mdocui/devtools` is a panel for finding out why a reply looks wrong. It floats over your page: a small button in the bottom right corner opens it. Use it while you develop, with any framework.
+`@mdocui/devtools` is a panel for finding out why a reply looks wrong. It floats over your page: a small button in the bottom right corner opens it. If the button is in the way, pick another corner under **Position**, or set one for everyone: `<mdoc-devtools position="bottom-left">`. Use it while you develop, with any framework.
 
 Try it in the [playground](https://mdocui.dev/playground): click **mdocUI devtools** and press Play.
 
@@ -328,7 +328,8 @@ import { components } from './components' // the list you pass to useRenderer
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'mdoc-devtools': HTMLAttributes<HTMLElement> & RefAttributes<MdocDevtoolsElement>
+      'mdoc-devtools': HTMLAttributes<HTMLElement> &
+        RefAttributes<MdocDevtoolsElement> & { position?: string }
     }
   }
 }
@@ -348,6 +349,35 @@ export function Devtools({ text, streaming }: { text: string; streaming: boolean
 ```
 
 Render it at the end of your app with the text of the latest reply: `<Devtools text={text} streaming={isStreaming} />`.
+
+### Load it only in development
+
+Load the panel only in development, so your users never see it. In React, import the component above like this:
+
+```tsx
+import { lazy, Suspense } from 'react'
+
+const Devtools =
+  process.env.NODE_ENV === 'development'
+    ? lazy(() => import('./Devtools').then((m) => ({ default: m.Devtools })))
+    : null
+
+// at the end of your app
+{Devtools && (
+  <Suspense>
+    <Devtools text={text} streaming={isStreaming} />
+  </Suspense>
+)}
+```
+
+Without React, import it behind your bundler's development flag, and add the element there too. With Vite:
+
+```js
+if (import.meta.env.DEV) {
+  await import('@mdocui/devtools')
+  document.body.append(document.createElement('mdoc-devtools'))
+}
+```
 
 ### Use it with web components
 
