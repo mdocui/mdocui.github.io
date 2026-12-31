@@ -181,6 +181,8 @@ onError={(event) => {
 
 Add the [devtools](https://mdocui.dev/docs/devtools) panel while you develop. It shows the parsed tree, errors and wrong props, and replays a reply chunk by chunk.
 
+In development, `@mdocui/react` also logs a console warning when `reset()` or `onAction` is missing, or when a component is not registered. The [React README](https://github.com/mdocui/mdocui/tree/main/packages/react#development-warnings) lists each warning and its fix.
+
 ## Custom Components
 
 Every component receives `ComponentProps` and can be swapped:
@@ -476,6 +478,8 @@ onAction(buttonEvent(props, String(props.action), String(props.label)))
 
 **Components receive validated props.** Props are parsed against the schema (coerced, defaults filled) before rendering; invalid props are passed through raw. `ComponentProps` gains `isOpen`, and takes a type parameter for the props.
 
+**`verbosity: 'detailed'` is gone since 0.12.** It gave the same prompt as the default, so remove the option. The [changelog](https://github.com/mdocui/mdocui/blob/main/CHANGELOG.md) lists the changes in each version.
+
 ## Architecture
 
 | Layer | Role |
@@ -495,11 +499,19 @@ The core is framework-agnostic. `@mdocui/react` is one adapter — Vue, Svelte, 
 ### Interactive
 `button` `button-group` `input` `textarea` `select` `checkbox` `toggle` `form`
 
+`input` takes `type="date"` and opens the browser's date picker. Limit it with `min` and `max`:
+
+```
+{% input name="day" label="Day" type="date" min="2027-01-31" max="2027-02-28" /%}
+```
+
 ### Data
 `chart` `table` `stat` `progress`
 
 ### Content
 `callout` `badge` `image` `code-block` `link`
+
+Markdown in the reply needs no tags: headings, lists, links, fenced code, tables and quotes are shown as they are.
 
 All components render theme-neutral semantic HTML with `data-mdocui-*` attributes. They use `currentColor` and `inherit` — no hardcoded colors. They adapt to any light or dark theme automatically. Style them with CSS, Tailwind `classNames`, or swap in your own components entirely.
 
@@ -617,7 +629,7 @@ You don't have to choose between these two. `useChat` can carry the messages whi
 ## For AI Agents
 
 - [SKILL.md](https://github.com/mdocui/mdocui/blob/main/SKILL.md) — implementation guide for AI coding agents
-- [llms.txt](https://mdocui.github.io/llms.txt) — machine-readable project summary for LLM crawlers
+- [llms.txt](https://mdocui.dev/llms.txt) — machine-readable project summary for LLM crawlers
 
 **Install as a Claude Code skill:**
 
