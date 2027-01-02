@@ -505,6 +505,15 @@ The core is framework-agnostic. `@mdocui/react` is one adapter — Vue, Svelte, 
 {% input name="day" label="Day" type="date" min="2027-01-31" max="2027-02-28" /%}
 ```
 
+`input`, `textarea` and `select` take a starting `value` (since 0.13), so a model can fill in what the user already said. The user can change it before submitting:
+
+```
+{% input name="day" label="Day" type="date" value="2027-02-05" /%}
+{% select name="size" label="Size" options=["Small","Medium","Large"] value="Medium" /%}
+```
+
+The default prompt already tells the model about `value`. For `select`, use one of the `options`.
+
 ### Data
 `chart` `table` `stat` `progress`
 
